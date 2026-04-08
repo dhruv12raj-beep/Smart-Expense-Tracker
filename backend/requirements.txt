@@ -3,5 +3,6 @@ uvicorn
 sqlalchemy
 pydantic
 python-jose
-passlib
 python-multipart
+passlibpip 
+bcrypt==4.3.0

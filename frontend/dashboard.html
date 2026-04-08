@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Spend Wisely{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-section">
+    <div class="dashboard-inner">
+
+        <div class="dashboard-header">
+            <div>
+                <h1 class="dashboard-title">Hey, {{ user.name.split()[0] }} </h1>
+                <p class="dashboard-subtitle">Here's your spending overview</p>
+            </div>
+            <a href="/add-expense?user_id={{ user.id }}" class="btn-primary">+ Add Expense</a>
+        </div>
+
+        <div class="summary-cards">
+            <div class="summary-card">
+                <span class="summary-label">Total Spent</span>
+                <span class="summary-value">₹{{ "%.2f"|format(total) }}</span>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">Transactions</span>
+                <span class="summary-value">{{ expenses|length }}</span>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">Categories</span>
+                <span class="summary-value">{{ category_totals|length }}</span>
+            </div>
+        </div>
+
+        {% if category_totals %}
+        <div class="breakdown-section">
+            <h2 class="section-title">By Category</h2>
+            <div class="breakdown-list">
+                {% for cat, amt in category_totals.items() %}
+                {% set pct = (amt / total * 100) | round(1) if total > 0 else 0 %}
+                <div class="breakdown-row">
+                    <span class="breakdown-cat">{{ cat }}</span>
+                    <div class="breakdown-track">
+                        <div class="breakdown-bar" style="width: {{ pct }}%"></div>
+                    </div>
+                    <span class="breakdown-amt">₹{{ "%.0f"|format(amt) }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="expense-table-section">
+            <h2 class="section-title">Recent Expenses</h2>
+
+            {% if expenses %}
+            <div class="expense-table-wrap">
+                <table class="expense-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for expense in expenses %}
+                        <tr>
+                            <td class="td-date">{{ expense.date }}</td>
+                            <td><span class="tag">{{ expense.category }}</span></td>
+                            <td class="td-desc">{{ expense.description or "—" }}</td>
+                            <td class="td-amount">₹{{ "%.2f"|format(expense.amount) }}</td>
+                            <td class="td-actions">
+                                <a href="/edit-expense/{{ expense.id }}?user_id={{ user.id }}" class="btn-edit">Edit</a>
+                                <form method="POST" action="/delete-expense/{{ expense.id }}" style="display:inline;" onsubmit="return confirm('Delete this expense?')">
+                                    <input type="hidden" name="user_id" value="{{ user.id }}">
+                                    <button type="submit" class="btn-delete">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-icon">◎</p>
+                <p class="empty-text">No expenses yet.</p>
+                <a href="/add-expense?user_id={{ user.id }}" class="btn-primary">Add your first expense</a>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
