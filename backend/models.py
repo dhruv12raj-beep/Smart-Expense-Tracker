@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean , Float , Date , DateTime , ForeignKey
+from sqlalchemy import Column, Integer, String, Boolean, Float, Date, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from backend.db import Base
@@ -21,9 +21,9 @@ class Expense(Base):
 
     id          = Column(Integer, primary_key=True, index=True)
     user_id     = Column(Integer,ForeignKey("users.id"), nullable=False)
-    amount      = Column(Float, nullable=False)
+    amount      = Column(Float, nullable= False)
     category    = Column(String, nullable=False)
-    description = Column(String, nullable=True)
+    description = Column(String(200), nullable=True)
     date        = Column(Date, nullable=False)
     created_at  = Column(DateTime(timezone=True), server_default=func.now())
 

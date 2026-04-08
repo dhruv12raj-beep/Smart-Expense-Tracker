@@ -1,5 +1,5 @@
 from fastapi import FastAPI, Request , Form , Depends 
-from fastapi.templating import Jinja2Templates
+from fastapi.templating import Jinja2Templates 
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
@@ -16,8 +16,9 @@ app = FastAPI()
 templates = Jinja2Templates(directory="frontend")
 app.mount("/static", StaticFiles(directory="frontend/static"), name="static")
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
+#password hashing 
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
 
@@ -25,7 +26,7 @@ def verify_password(password: str, hashed: str) -> bool:
     return pwd_context.verify(password, hashed)
 
 
-
+#landing pages
 @app.get("/", name = 'landing')
 def home(request: Request):
     return templates.TemplateResponse(request= request,name="landing.html")
@@ -39,13 +40,13 @@ def register(request :Request):
     return templates.TemplateResponse(request= request ,name= "register.html")
 
 
-
+#register
 @app.post("/register")
 def register_submit(
     request : Request,
     name: str = Form(...),
-    email: str = Form(...),
-    password: str = Form(...),
+    email: str = Form(... ,),
+    password: str = Form(...,min_length=8),
     db: Session = Depends(get_db)
 ):
     existing = db.query(User).filter(User.email == email).first()
@@ -67,7 +68,7 @@ def register_submit(
 
     return RedirectResponse(url="/login", status_code=303) # redirect to login page 
 
-
+#login
 @app.post("/login")
 def login_user(
     request : Request,
@@ -86,7 +87,7 @@ def login_user(
     
     return RedirectResponse(url=f"/dashboard?user_id={user.id}", status_code=303)
 
-
+#dasshboard
 @app.get("/dashboard", name = "dashboard")
 def dashboard(request: Request, user_id: int, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.id == user_id).first()
@@ -125,7 +126,7 @@ def add_expense_page(request: Request, user_id: int, db: Session = Depends(get_d
         context={"user": user, "user_id": user_id, "today": date.today()}
     )
 
-
+#add expense
 @app.post("/add-expense")
 def add_expense_submit(
     request: Request,
@@ -179,7 +180,7 @@ def edit_expense_page(request: Request, expense_id: int, user_id: int, db: Sessi
 def logout(request: Request):
     return RedirectResponse(url="/login", status_code=303)
 
-
+#edit expenses
 @app.post("/edit-expense/{expense_id}")
 def edit_expense_submit(
     request: Request,
@@ -211,7 +212,7 @@ def edit_expense_submit(
 
     return RedirectResponse(url=f"/dashboard?user_id={user_id}", status_code=303)
 
-
+#delete expenses
 @app.post("/delete-expense/{expense_id}")
 def delete_expense(
     request: Request,
